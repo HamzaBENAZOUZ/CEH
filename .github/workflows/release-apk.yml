@@ -1,0 +1,28 @@
+# Publie chaque nouvelle APK comme GitHub Release, pour Obtainium.
+# Se déclenche quand apk/version.json change sur main (donc à chaque publish.sh + push).
+# Tag = v<versionName>, fichier joint = <nom>-v<versionName>.apk. Une release déjà existante n'est pas refaite.
+name: Release APK (Obtainium)
+on:
+  push:
+    branches: [main]
+    paths: ['apk/version.json', '.github/workflows/release-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VN=$(jq -r .versionName apk/version.json)
+          APK=$(jq -r .apk apk/version.json)
+          TAG="v$VN"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "$TAG existe déjà"; exit 0; fi
+          OUT="${APK%.apk}-v$VN.apk"
+          cp "apk/$APK" "$OUT"
+          jq -r '.notes_fr + "\n\n" + .notes' apk/version.json > notes.md
+          gh release create "$TAG" "$OUT" --title "$VN" --notes-file notes.md --target "$GITHUB_SHA" --latest

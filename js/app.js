@@ -1141,7 +1141,7 @@ function errorPanel(title, msg, hint) {
 // Numéro de version affiché discrètement à côté du logo (même numéro que l'APK : à changer à chaque version).
 const ESL_KEY = "ceh-esl";
 const eslOn = () => { try { return localStorage.getItem(ESL_KEY) === "1"; } catch { return false; } };
-const APP_VERSION = "3.17";
+const APP_VERSION = "3.18";
 function renderVersion() {
   if (document.getElementById("app-ver")) return;
   const brand = document.querySelector(".brand"); if (!brand) return;
@@ -2284,9 +2284,8 @@ function renderLogin(mode = "login") {
   const signup = mode === "signup";
   app.innerHTML = `
   <section class="auth panel">
-    <p class="mono kicker">&gt; ${esc(t("auth.required"))}</p>
-    <h1 class="glitch">${esc(t("auth.title"))}</h1>
-    <p class="muted">${esc(signup ? t("auth.introSignup") : t("auth.introLogin"))}</p>
+    <h1>${esc(t(signup ? "auth.titleSignup" : "auth.title"))}</h1>
+    <p class="muted">${esc(t("auth.intro"))}</p>
     <form id="auth-form" class="form">
       <label>${esc(t("auth.email"))}<input type="email" name="email" autocomplete="email" required></label>
       <label>${esc(t("auth.password"))}<input type="password" name="password" minlength="8" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
@@ -2429,6 +2428,10 @@ function secTabs(sec) {
    Cachée pendant un quiz et sur l'écran de connexion. */
 const qcmSub = () => { let v = ""; try { v = localStorage.getItem("ceh-qcm-sub") || ""; } catch { /* ignore */ } return QCM_SECS.includes(v) && hasSection(v) ? v : (QCM_SECS.find(hasSection) || "ceh-guide"); };
 function renderNav() {
+  // Page de connexion (visiteur non connecté) : page épurée, sans décor ni outils (classe body.guest, voir style.css).
+  const guest = ["login", "newpw"].includes(state.view);
+  document.body.classList.toggle("guest", guest);
+  document.title = guest ? t(state.view === "login" && state.authMode === "signup" ? "auth.titleSignup" : "auth.title") : "CEH Training";
   let nav = document.getElementById("bottom-nav");
   const show = !!state.session && ["home", "history", "results"].includes(state.view) && !IS_TV;
   document.body.classList.toggle("has-nav", show);

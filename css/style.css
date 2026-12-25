@@ -1019,3 +1019,11 @@ mark.hl-orange { background: rgba(255, 146, 43, .52); }
 html[data-skin="cyber"] .hl-menu { border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   box-shadow: 0 0 0 1px rgba(0, 240, 255, .5), 0 6px 22px rgba(0, 0, 0, .5); }
 html[data-skin="cyber"] .hl-read { background: #ff2bd6; color: #0b0018; }
+
+/* ---- Page de connexion épurée (visiteur non connecté, body.guest posé par renderNav) :
+   seulement le nom du site, le formulaire, les liens utiles et les réglages langue / thème. */
+body.guest #matrix, body.guest .scanlines, body.guest .footer, body.guest #update-bar,
+body.guest .brand-logo, body.guest #app-ver, body.guest #user-label, body.guest #btn-logout,
+body.guest .topbar-right > :not(.seg):not(#btn-theme) { display: none !important; }
+body.guest .auth h1 { font-size: 1.6rem; line-height: 1.25; text-shadow: none; }
+body.guest .brand-text { display: inline !important; }
